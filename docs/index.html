@@ -1,0 +1,68 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rifa</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#ffe4ef;color:#3b0a24}
+#fl{aspect-ratio:1199/790;overflow:hidden;border-radius:12px}#fl img{width:100%;display:block}
+select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0;font-size:16px}
+h3{margin:16px 0 4px}
+#g{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+button.n{padding:8px 0;border:1px solid #888;border-radius:6px;background:#fff;font-size:14px;cursor:pointer}
+button.n.t{background:#ddd;color:#888;cursor:default;text-decoration:line-through}
+button.n.s{background:#db2777;color:#fff}
+input{width:100%;box-sizing:border-box;padding:10px;margin:4px 0;font-size:16px}
+#go{width:100%;padding:12px;font-size:16px;background:#db2777;color:#fff;border:0;border-radius:6px}
+#msg{min-height:1.4em;font-weight:600}
+</style></head><body>
+<div id="fl"><img src="flyer.png" alt="Rifa por una gran causa"></div>
+<p>Toca los números libres que quieras separar. <span id="cnt"></span></p>
+<div id="g"></div>
+<h3>Datos para la rifa</h3>
+<p>Número elegido: <b id="sel">ninguno</b></p>
+<select id="seller"><option value="">¿Quién vendió la boleta?</option></select>
+<input id="name" placeholder="Nombre completo" maxlength="60">
+<input id="phone" placeholder="Número de contacto" maxlength="20" inputmode="tel">
+<button id="go">Separar</button><p id="msg"></p>
+<p><a href="#" id="adm">Administrador</a></p>
+<script>
+const URL_='https://TU-PROYECTO.supabase.co',KEY='TU_ANON_KEY'; // pega aquí los de Supabase > Settings > API
+const SELLERS=['Paula','Javier','Camilo','Andres','Carlos','Diana','Katy'];
+const rpc=async(fn,args={})=>{const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const d=await r.json();if(!r.ok)throw new Error(d.message||'Error');return d};
+let taken={},sel=new Set(),pin='';
+const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
+async function load(){
+  try{const rows=pin?await rpc('admin_tickets',{p_pin:pin}):await rpc('get_tickets');
+    taken={};rows.forEach(t=>taken[t.number]=t);}catch(e){return msg(e.message)}
+  [...sel].forEach(n=>taken[n]&&sel.delete(n));draw();
+}
+function draw(){
+  const g=$('g');g.replaceChildren();
+  for(let i=0;i<100;i++){
+    const n=String(i).padStart(2,'0'),t=taken[n],b=document.createElement('button');
+    b.className='n'+(t?' t':sel.has(n)?' s':'');b.textContent=n;
+    if(t){b.title=t.name+(t.phone?' · '+t.phone+' · vendió: '+t.seller:'');if(pin)b.onclick=()=>release(n,t)}
+    else b.onclick=()=>{sel.has(n)?sel.delete(n):sel.add(n);draw()};
+    g.append(b);
+  }
+  $('sel').textContent=[...sel].sort().join(', ')||'ninguno';
+  $('cnt').textContent=`Libres: ${100-Object.keys(taken).length}`;
+}
+async function release(n,t){
+  if(!confirm(`Liberar ${n} (${t.name})?`))return;
+  try{await rpc('admin_release',{p_pin:pin,p_number:n})}catch(e){msg(e.message)}load();
+}
+$('go').onclick=async()=>{
+  if(!sel.size)return msg('Elige al menos un número');
+  if(!$('seller').value||!$('name').value.trim()||!$('phone').value.trim())return msg('Completa vendedor, nombre y contacto');
+  try{
+    const t=await rpc('reserve',{p_numbers:[...sel],p_seller:$('seller').value,p_name:$('name').value,p_phone:$('phone').value});
+    if(t.length)msg('Ya los tomaron: '+t.join(', '));
+    else{msg('¡Separados: '+[...sel].sort().join(', ')+'!');sel.clear()}
+  }catch(e){msg('No se pudo (¿alguien lo tomó justo ahora?): '+e.message)}
+  load();
+};
+$('adm').onclick=async e=>{e.preventDefault();pin=prompt('PIN de administrador')||'';
+  try{await rpc('admin_tickets',{p_pin:pin});msg('Modo admin: toca un número ocupado para liberarlo')}catch{pin='';msg('PIN incorrecto')}
+  load()};
+SELLERS.forEach(n=>$('seller').add(new Option(n,n)));
+load();setInterval(load,5000);
+</script></body></html>
