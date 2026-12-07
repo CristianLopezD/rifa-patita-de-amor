@@ -4,7 +4,7 @@
 body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#ffe4ef;color:#3b0a24}
 #fl{aspect-ratio:1199/790;overflow:hidden;border-radius:12px}#fl img{width:100%;display:block}
 select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0;font-size:16px}
-h3{margin:16px 0 4px}
+h3{margin:16px 0 4px}td{padding:4px;border-bottom:1px solid #f9a8d4}
 #g{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
 button.n{padding:8px 0;border:1px solid #888;border-radius:6px;background:#fff;font-size:14px;cursor:pointer}
 button.n.t{background:#ddd;color:#888;cursor:default;text-decoration:line-through}
@@ -22,6 +22,7 @@ input{width:100%;box-sizing:border-box;padding:10px;margin:4px 0;font-size:16px}
 <input id="name" placeholder="Nombre completo" maxlength="60">
 <input id="phone" placeholder="Número de contacto" maxlength="20" inputmode="tel">
 <button id="go">Separar</button><p id="msg"></p>
+<div id="lista"></div>
 <p><a href="#" id="adm">Administrador</a></p>
 <script>
 const URL_='https://nocdbsisgodiicluzrjv.supabase.co',KEY='sb_publishable_uE6St57dpDJsFd4-w-a6BA_nDun6VRx'; // pega aquí los de Supabase > Settings > API
@@ -43,6 +44,13 @@ function draw(){
     else b.onclick=()=>{sel.has(n)?sel.delete(n):sel.add(n);draw()};
     g.append(b);
   }
+  const L=$('lista');L.replaceChildren();
+  if(pin){const rows=Object.entries(taken).sort(),c={};
+    const h=document.createElement('h3');h.textContent=`Ventas: ${rows.length} · $${(rows.length*20000).toLocaleString('es-CO')} COP`;
+    const tb=document.createElement('table');tb.style.cssText='width:100%;border-collapse:collapse;font-size:14px';
+    rows.forEach(([n,t])=>{c[t.seller]=(c[t.seller]||0)+1;const tr=tb.insertRow();[n,t.name,t.phone,t.seller].forEach(v=>{tr.insertCell().textContent=v})});
+    const p=document.createElement('p');p.textContent='Por vendedor: '+Object.entries(c).map(([k,v])=>k+' '+v).join(' · ');
+    L.append(h,p,tb)}
   $('sel').textContent=[...sel].sort().join(', ')||'ninguno';
   $('cnt').textContent=`Libres: ${100-Object.keys(taken).length}`;
 }
