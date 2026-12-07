@@ -24,9 +24,9 @@ input{width:100%;box-sizing:border-box;padding:10px;margin:4px 0;font-size:16px}
 <button id="go">Separar</button><p id="msg"></p>
 <p><a href="#" id="adm">Administrador</a></p>
 <script>
-const URL_='https://TU-PROYECTO.supabase.co',KEY='TU_ANON_KEY'; // pega aquí los de Supabase > Settings > API
+const URL_='https://nocdbsisgodiicluzrjv.supabase.co',KEY='sb_publishable_uE6St57dpDJsFd4-w-a6BA_nDun6VRx'; // pega aquí los de Supabase > Settings > API
 const SELLERS=['Paula','Javier','Camilo','Andres','Carlos','Diana','Katy'];
-const rpc=async(fn,args={})=>{const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const d=await r.json();if(!r.ok)throw new Error(d.message||'Error');return d};
+const rpc=async(fn,args={})=>{const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const d=await r.json();if(!r.ok)throw new Error(d.message||'Error');return d};
 let taken={},sel=new Set(),pin='';
 const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
 async function load(){
