@@ -45,18 +45,17 @@ function draw(){
     g.append(b);
   }
   const L=$('lista');L.replaceChildren();
-  if(pin){const rows=Object.entries(taken).sort(),c={},paid=rows.filter(([,t])=>t.paid).length;
-    const h=document.createElement('h3');h.textContent=`Ventas: ${rows.length} · Pagadas: ${paid} · Pendientes: ${rows.length-paid} · Recaudado: $${(paid*20000).toLocaleString('es-CO')} COP`;
+  {const rows=Object.entries(taken).sort(),c={},paid=rows.filter(([,t])=>t.paid).length;
+    const h=document.createElement('h3');h.textContent=`Ventas: ${rows.length} · Pagadas: ${paid} · Pendientes: ${rows.length-paid}`+(pin?` · Recaudado: $${(paid*20000).toLocaleString('es-CO')} COP`:'');
     const tb=document.createElement('table');tb.style.cssText='width:100%;border-collapse:collapse;font-size:14px';
-    rows.forEach(([n,t])=>{c[t.seller]=(c[t.seller]||0)+1;const tr=tb.insertRow();[n,t.name,t.phone,t.seller].forEach(v=>{tr.insertCell().textContent=v});
+    rows.forEach(([n,t])=>{c[t.seller]=(c[t.seller]||0)+1;const tr=tb.insertRow();[n,t.name,pin?t.phone:null,t.seller].forEach(v=>{if(v!==null)tr.insertCell().textContent=v});
       const k=document.createElement('input');k.type='checkbox';k.checked=!!t.paid;k.style.width='auto';k.onchange=()=>setPaid(n,k.checked);tr.insertCell().append(k)});
-    const p=document.createElement('p');p.textContent='Por vendedor: '+Object.entries(c).map(([k,v])=>k+' '+v).join(' · ');
-    const b=document.createElement('button');b.textContent='Exportar CSV';b.onclick=()=>csv(rows);
-    L.append(h,p,b,tb)}
+    const p=document.createElement('p');p.textContent='Por vendedor: '+Object.entries(c).map(([k,v])=>k+' '+v).join(' · ')+' · (última columna: pagado)';
+    L.append(h,p);if(pin){const b=document.createElement('button');b.textContent='Exportar CSV';b.onclick=()=>csv(rows);L.append(b)}L.append(tb)}
   $('sel').textContent=[...sel].sort().join(', ')||'ninguno';
   $('cnt').textContent=`Libres: ${100-Object.keys(taken).length}`;
 }
-async function setPaid(n,v){try{await rpc('admin_set_paid',{p_pin:pin,p_number:n,p_paid:v})}catch(e){msg(e.message)}load()}
+async function setPaid(n,v){try{await rpc('set_paid',{p_number:n,p_paid:v})}catch(e){msg(e.message)}load()}
 function csv(rows){
   const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}; // evita fórmulas en Excel
   const out=[['Número','Comprador','Contacto','Vendedor','Pagado','Fecha'],...rows.map(([n,t])=>[n,t.name,t.phone,t.seller,t.paid?'Sí':'No',t.created_at])].map(r=>r.map(q).join(',')).join('\r\n');
