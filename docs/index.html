@@ -59,8 +59,7 @@ function draw(){
 async function setPaid(n,v){try{await rpc('admin_set_paid',{p_pin:pin,p_number:n,p_paid:v})}catch(e){msg(e.message)}load()}
 function csv(rows){
   const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}; // evita fórmulas en Excel
-  const out=[['Número','Comprador','Contacto','Vendedor','Pagado','Fecha'],...rows.map(([n,t])=>[n,t.name,t.phone,t.seller,t.paid?'Sí':'No',t.created_at])].map(r=>r.map(q).join(',')).join('
-');
+  const out=[['Número','Comprador','Contacto','Vendedor','Pagado','Fecha'],...rows.map(([n,t])=>[n,t.name,t.phone,t.seller,t.paid?'Sí':'No',t.created_at])].map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+out],{type:'text/csv;charset=utf-8'}));a.download='rifa.csv';a.click();
 }
 async function release(n,t){
