@@ -1,7 +1,7 @@
 -- Pegar completo en Supabase > SQL Editor > Run. Cambia PIN_1 y PIN_2 por los PIN de administrador.
 create table tickets(
   number text primary key check (number ~ '^\d{2}$'),
-  name text not null, phone text not null, seller text not null,
+  name text not null, phone text not null, seller text not null, paid boolean not null default false,
   created_at timestamptz default now());
 create table config(pin text not null);
 insert into config values ('PIN_1'), ('PIN_2');
@@ -39,4 +39,11 @@ language plpgsql security definer set search_path=public as $$
 begin
   if not exists(select 1 from config where pin = p_pin) then raise exception 'PIN incorrecto'; end if;
   delete from tickets where number = p_number;
+end $$;
+
+create function admin_set_paid(p_pin text, p_number text, p_paid boolean) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if not exists(select 1 from config where pin = p_pin) then raise exception 'PIN incorrecto'; end if;
+  update tickets set paid = p_paid where number = p_number;
 end $$;
