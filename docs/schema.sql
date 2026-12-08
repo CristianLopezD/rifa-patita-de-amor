@@ -9,9 +9,13 @@ insert into config values ('PIN_1'), ('PIN_2');
 alter table tickets enable row level security;
 alter table config enable row level security;
 
-create function get_tickets() returns table(number text, name text)
+create function get_tickets() returns table(number text, name text, seller text, paid boolean)
 language sql security definer set search_path=public as
-$$ select number, name from tickets $$;
+$$ select number, name, seller, paid from tickets $$;
+
+create function set_paid(p_number text, p_paid boolean) returns void
+language sql security definer set search_path=public as
+$$ update tickets set paid = p_paid where number = p_number $$;
 
 create function reserve(p_numbers text[], p_seller text, p_name text, p_phone text)
 returns text[] language plpgsql security definer set search_path=public as $$
